@@ -1,0 +1,29 @@
+name: Build Majapahit Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-debug "Android" build/majapahit.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Majapahit-Android-APK
+          path: build/majapahit.apk
+          if-no-files-found: error

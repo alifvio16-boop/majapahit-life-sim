@@ -3,7 +3,8 @@ name: Build Majapahit APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -19,13 +20,17 @@ jobs:
           version: 4.3.0
           use-dotnet: false
 
-      - name: Install Android SDK packages
-  run: |
-    yes | sdkmanager --licenses
-    sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Install Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          sdkmanager --version
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
         run: |
@@ -37,3 +42,4 @@ jobs:
         with:
           name: Majapahit-APK
           path: build/majapahit.apk
+          if-no-files-found: error
